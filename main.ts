@@ -36,7 +36,7 @@
 // Run the way the grader does:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 // Draft 5 (chosen): thirty years of tending a grave, one decision to stop,
 // and the flowers blooming anyway — the ending that makes the devotion
@@ -58,3 +58,11 @@ mkdirSync(outputDir, { recursive: true });
 // Written as UTF-8 with no trailing newline, so the file holds exactly the
 // one-line story and nothing else.
 writeFileSync(`${outputDir}/entry.txt`, STORY, 'utf8');
+// Verify the write: read the file back and confirm it holds exactly the
+// story, byte for byte. A truncated or altered write must fail loudly
+// rather than silently handing the judge the wrong text.
+const written = readFileSync(`${outputDir}/entry.txt`, 'utf8');
+if (written !== STORY) {
+  console.error('entry.txt does not match the story exactly');
+  process.exit(1);
+}
